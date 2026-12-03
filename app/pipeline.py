@@ -2,6 +2,8 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Any, Optional
 
+import logging
+
 class Pipeline(ABC):
     
     @abstractmethod
@@ -21,7 +23,7 @@ class AbstractPipeline(Pipeline):
 
     @abstractmethod
     def handle(self, request: Any) -> str | None:
-        print(f" - Handling request: {request}")
+        logging.info(f" - Handling request: {request}")
         if self._next_pipe:
             return self._next_pipe.handle(request)
 

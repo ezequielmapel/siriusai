@@ -8,7 +8,7 @@ from langgraph.graph import StateGraph
 from langchain_core.messages import AIMessage
 import json
 
-
+import logging
 
 class InputSanitizerPipeline(AbstractPipeline):
     sanitizer = InputSanitizer()
@@ -17,12 +17,12 @@ class InputSanitizerPipeline(AbstractPipeline):
         self.result = result
         
     def handle(self, request: any):
-        print("InputSanitizerPipeline.handle")
-        print(f" - Handling text: {request}")
+        logging.info("InputSanitizerPipeline.handle")
+        logging.info(f" - Handling text: {request}")
         
         # Step 1: check for injection
         is_safe, reason = self.sanitizer.check(request)
-        print(f" - Is Safe: {is_safe}")
+        logging.info(f" - Is Safe: {is_safe}")
                     
 
         if not is_safe:
@@ -33,7 +33,7 @@ class InputSanitizerPipeline(AbstractPipeline):
         # Step 2: clean input
         cleaned = self.sanitizer.sanitize(request)
         
-        print(f" - cleaned text: {cleaned}")
+        logging.info(f" - cleaned text: {cleaned}")
         return super().handle(cleaned)
     
 class PIIDetectorPipeline(AbstractPipeline):
@@ -43,13 +43,13 @@ class PIIDetectorPipeline(AbstractPipeline):
         self.result = result
     
     def handle(self, request: any):
-        print("PIIDetectorPipeline.handle")
-        print(f" - Handling text: {request}")
+        logging.info("PIIDetectorPipeline.handle")
+        logging.info(f" - Handling text: {request}")
         
         cleaned = request
         pii_found = self.detector.detect(cleaned)
         
-        print(f" - PII Found: {pii_found}")
+        logging.info(f" - PII Found: {pii_found}")
                     
         if pii_found:
             cleaned = self.detector.mask(cleaned)
@@ -109,8 +109,8 @@ class SecurityPipeline:
             .set_next(self._piiDetectorPipeline)
             
     def handle(self, text) -> dict:
-        print("In [SecurityPipeline.handle]")
-        print(f" - Handling text: {text}")
+        logging.info("In [SecurityPipeline.handle]")
+        logging.info(f" - Handling text: {text}")
         try:
             self._inputSanitizerPipeline.handle(text)
         except PipelineException:
@@ -119,20 +119,20 @@ class SecurityPipeline:
         return self.result
     
     def route(self, state: PipelineState):
-        print("In [SecurityPipeline.route]")
-        print(f" - State: {state}")
+        logging.info("In [SecurityPipeline.route]")
+        logging.info(f" - State: {state}")
         
         return "safe" if state["is_safe"] else "unsafe"
     
     def pre_security_node(self, state: PipelineState):
-        print("In [SecurityPipeline.pre_security_node]")
-        print(f" - State: {state}")
+        logging.info("In [SecurityPipeline.pre_security_node]")
+        logging.info(f" - State: {state}")
         ultima_msg = state["messages"][-1]
-        print(f" - Ultima Msg: {ultima_msg}")
+        logging.info(f" - Ultima Msg: {ultima_msg}")
         texto = ultima_msg.content
         
         result = self.handle(texto)
-        print(f" - Result: {result}")
+        logging.info(f" - Result: {result}")
     
         if result["type"] == "error":
             return {

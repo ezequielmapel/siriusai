@@ -6,3 +6,4 @@ source_documents/
 indexing/pycache/
 .vscode/
 app/__pycache__/
+indexing/__pycache__/

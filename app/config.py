@@ -25,9 +25,9 @@ class Settings (BaseSettings):
     profile: str = "dev"
     postgres_connection: str
     collection_name: str = "doc_index"
-    similarity_threshold: int
-    
     log_level: str = "INFO"
+    rate_limit: str = "20/minute"
+    similarity_threshold: float = 0.51
     
     model_config = {"env_file": ".env", "extra": "ignore"}
     

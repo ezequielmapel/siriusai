@@ -15,7 +15,7 @@ DB_PASS = os.getenv("DB_PASS", "password")
 
 try:
     # 1. Tenta estabelecer a conexão com o PostgreSQL
-    connection = psycopg2.connect("postgresql://postgres:GIZu2YhXayOrZe9E@db.hwxwduvidognlgicnjku.supabase.co:5432/postgres")
+    connection = psycopg2.connect("postgresql://postgres:[]:5432/postgres")
     
     print("Sucesso! Conexão com o PostgreSQL estabelecida com êxito.")
 

@@ -16,6 +16,7 @@ EMBEDDING_MODEL = os.getenv('EMBEDDING_MODEL')
 POSTGRES_CONNECTION = os.getenv('POSTGRES_CONNECTION')
 COLLECTION_NAME = os.getenv('COLLECTION_NAME')
 
+
 def indexing():
     print("Reading files")
     onlyfiles = [f for f in os.listdir(SOURCE_DOCUMENTS_PATH) if isfile(join(SOURCE_DOCUMENTS_PATH, f))]

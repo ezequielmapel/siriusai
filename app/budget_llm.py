@@ -3,6 +3,7 @@ from app.token_budget import TokenBudget
 from app.usage_logger import UsageLogger
 from langsmith import traceable
 
+import logging
 
 class TokenBudgetExceededError(Exception):
     """Exceção personalizada lançada quando o orçamento de tokens é estourado."""
@@ -29,21 +30,21 @@ class BudgetLLM:
         return str(messages_or_prompt)
     
     def add_tokens(self, tokens):
-        print("Enter [BudgetLLM.add_tokens]")
-        print(f" - Tokens add: {tokens}")
+        logging.info("Enter [BudgetLLM.add_tokens]")
+        logging.info(f" - Tokens add: {tokens}")
         self.budget.add_tokens(tokens)
     
     def get_tokens(self):
         return self.budget.used_tokens
         
     def check_budget(self, messages_or_prompt):
-        print("Init [BudgetLLM.check_budget]")
-        print (f" - Checking budget for message: {messages_or_prompt}")
+        logging.info("Init [BudgetLLM.check_budget]")
+        logging.info (f" - Checking budget for message: {messages_or_prompt}")
         text_input = self._extract_text(messages_or_prompt)
-        print (f" - Text Input: {text_input}")
+        logging.info (f" - Text Input: {text_input}")
                 
         if not self.budget.check_budget(text_input):
-            print(" - Error - token não suficiente")
+            logging.info(" - Error - token não suficiente")
             raise TokenBudgetExceededError(
                 f"Orçamento de tokens excedido antes da chamada! "
                 f"Disponível: {self.budget.get_remaining_budget()} tokens."

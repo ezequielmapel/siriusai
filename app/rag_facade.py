@@ -2,6 +2,7 @@ from langsmith import traceable
 
 from app.guard import SecureRAGPipeline
 from app.budget_llm import BudgetLLM
+from app.models import ChatRequest
 from app.security_pipeline import SecurityPipeline
 from app.agent import Agent
 from app.cache import ResponseCache
@@ -13,6 +14,8 @@ from langchain_openai import ChatOpenAI
 from langchain_ollama import ChatOllama
 from langgraph.graph import END, START, StateGraph
 from langgraph.checkpoint.memory import InMemorySaver
+
+import logging
 
 class RagFacade:
     def __init__(self, settings):
@@ -32,17 +35,17 @@ class RagFacade:
         self.graph = self._build_graph()
         
     def _instantiate_model(self):
-        print("In [RagFacade._instantiate_model]")
-        print(f"- Is Production: {self.settings.is_production};")
+        logging.info("In [RagFacade._instantiate_model]")
+        logging.info(f"- Is Production: {self.settings.is_production};")
         if self.settings.is_production:
-            print(f"- LLM {self.settings.open_ai_model}")
+            logging.info(f"- LLM {self.settings.open_ai_model}")
             return ChatOpenAI(model=self.settings.open_ai_model, api_key=self.settings.open_ai_api_key,temperature=0.2) 
         else:
-            print(f"- LLM {self.settings.ollama_model_name}")
+            logging.info(f"- LLM {self.settings.ollama_model_name}")
             return ChatOllama(model=self.settings.ollama_model_name, temperature=0.0, num_predict=2048)
     
     def _build_graph(self):
-        print("In [RagFacade._build_graph]")
+        logging.info("In [RagFacade._build_graph]")
         # 1. Registro dos nós
         self.workflow.add_node("pre_security", self.security_pipeline.pre_security_node)
         self.workflow.add_node("guard_llm", self.guard.node)
@@ -80,12 +83,12 @@ class RagFacade:
         return self.workflow.compile(checkpointer=self.checkpointer)
     
     @traceable(run_type="llm", name="rag_facade")
-    def invoke(self, user_input: str, thread_id: str = "default") -> dict:
-        print("Init [RagFacade.invoke]")
-        config = {"configurable": {"thread_id": thread_id}}
+    def invoke(self, request: ChatRequest) -> dict:
+        logging.info("Init [RagFacade.invoke]")
+        config = {"configurable": {"thread_id": request.thread_id}}
          
         initial_state = {
-            "messages": [{"role": "user", "content": user_input}],
+            "messages": [{"role": "user", "content": request.message}],
             "context": [],
             "is_safe": False,
             "is_token_suficient": False,
@@ -95,13 +98,13 @@ class RagFacade:
 
         final_state = self.graph.invoke(initial_state, config=config)
         
-        print("final state")
-        #print(f" - final_state: {final_state}")
+        logging.info("final state")
+        #logging.info(f" - final_state: {final_state}")
         
         tokens = final_state["total_tokens_used"]
         self.budget.add_tokens(tokens)
         
-        print(f" - real budget: {self.budget.get_tokens()}")
+        logging.info(f" - real budget: {self.budget.get_tokens()}")
         
         return final_state
         

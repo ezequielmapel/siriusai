@@ -56,7 +56,7 @@ class Agent:
         ultima_pergunta = state["messages"][-1].content
         
         # Executa a busca diretamente no seu vector store
-        all_docs = self.retriever.similarity_search_with_score(ultima_pergunta, search_kwargs = {"k": 3, "score_threshold": 0.45})
+        all_docs = self.retriever.similarity_search_with_score(ultima_pergunta, k=4)
         logging.info(f"3 docs similarity: {all_docs}")
         
         
@@ -78,11 +78,12 @@ class Agent:
         
         logging.info(" - Documents:")
         for doc in state["context"]:
-            logging.info(f"doc: {doc.metadata}") 
+            logging.info(f"doc: {doc[0].metadata}") 
+                
         
         # Formata os trechos encontrados
         contexto_formatado = "\n\n".join(
-            f"[Fonte: {doc.metadata.get('source', 'desconhecida')}]\n{doc.page_content}"
+            f"[Fonte: {doc[0].metadata.get('source', 'desconhecida')}]\n{doc[0].page_content}"
             for doc in state["context"]
         )
         

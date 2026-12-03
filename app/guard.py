@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage, AnyMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
+import logging
 
 # 1. Schema de saída estruturada para o GuardAI
 class GuardVerdict(BaseModel):
@@ -40,14 +41,14 @@ class SecureRAGPipeline:
         
         
     def node(self, state: PipelineState) -> dict:
-        print("Init [SecureRAGPipeline.node]")
+        logging.info("Init [SecureRAGPipeline.node]")
         
         ultima_msg = state["messages"][-1]
-        print(f" - State: {state}")
+        logging.info(f" - State: {state}")
         
         # Antes de passar para LLM, verifica se prompt não excede o token budget
         try:
-            print(" - Checking budget")
+            logging.info(" - Checking budget")
             self.budget_llm.check_budget(ultima_msg)
         except Exception():
             updates = {"is_token_suficient": False}
@@ -61,13 +62,13 @@ class SecureRAGPipeline:
             ultima_msg,
         ])
 
-        print(f" - Result LLM: {resultado}")
+        logging.info(f" - Result LLM: {resultado}")
         
         veredito: GuardVerdict = resultado["parsed"]
         tokens = resultado["raw"].usage_metadata.get("total_tokens", 0)
         
-        print(f" - Veredito: {veredito}")
-        print(f" - Tokens: {tokens}")
+        logging.info(f" - Veredito: {veredito}")
+        logging.info(f" - Tokens: {tokens}")
 
         updates = {
             "is_safe": veredito.is_safe,

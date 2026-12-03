@@ -5,7 +5,7 @@ from typing import Optional
 
 import time
 import hashlib
-
+import logging
 
 class ResponseCache:
     """
@@ -24,7 +24,7 @@ class ResponseCache:
             Create a cache query from the normalized query.
         """
         
-        print("Enter [ResponseCache._make_key]")
+        logging.info("Enter [ResponseCache._make_key]")
         normalized = query.lower().strip()
         return hashlib.sha256(normalized.encode()).hexdigest()
     
@@ -32,13 +32,13 @@ class ResponseCache:
         """
         Get cached response if it exists and hasn't expired.
         """
-        print("Init [ResponseCache.get]")
-        print(f" - Cache for query: {query}")
+        logging.info("Init [ResponseCache.get]")
+        logging.info(f" - Cache for query: {query}")
         key = self._make_key(query.content)
         
-        print(f" - Key: {key}")
+        logging.info(f" - Key: {key}")
         if key in self.cache:
-            print(" - Found key")
+            logging.info(" - Found key")
             entry = self.cache[key]
             
             # Check TTL
@@ -48,7 +48,7 @@ class ResponseCache:
             else:
                 del self.cache[key]
         
-        print("End [ResponseCache.get]")
+        logging.info("End [ResponseCache.get]")
         self._misses += 1
         return None
     
@@ -56,29 +56,29 @@ class ResponseCache:
         """
             Cache a response.
         """
-        print("Init [ResponseCache.set]")
+        logging.info("Init [ResponseCache.set]")
         key = self.cache[key] = {
             "response": response,
             "timestamp": time.time(),
             "query": query
         }
-        print("End [ResponseCache.get]")
+        logging.info("End [ResponseCache.get]")
         
     def node(self, state: PipelineState):
-        print("Init [ResponseCache.node]")
+        logging.info("Init [ResponseCache.node]")
         ultima_msg = state["messages"][-1]
         result = self.get(ultima_msg)
         
-        print(f" - State: {state}")
-        print(f" - Result: {result}")
+        logging.info(f" - State: {state}")
+        logging.info(f" - Result: {result}")
         
-        print("End [ResponseCache.node]")
+        logging.info("End [ResponseCache.node]")
         return {"in_cache": result != None}
     
     def route(self, state: PipelineState):
-        print("Init [ResponseCache.route]")
-        print(" - State: {state}")
-        print("End [ResponseCache.route]")
+        logging.info("Init [ResponseCache.route]")
+        logging.info(" - State: {state}")
+        logging.info("End [ResponseCache.route]")
         
         return "in_cache" if state["in_cache"] else "not_in_cache"
         

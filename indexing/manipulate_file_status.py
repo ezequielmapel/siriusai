@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 import os
 import yaml
+import logging
 
 
 load_dotenv()
@@ -29,6 +30,6 @@ def get_non_converted_files(original_list, key):
         if f not in converted_files[key]['files']:
             newfiles.append(f)
         else:
-            print(f"Arquivo {f} já está convertido.")
+            logging.info(f"Arquivo {f} já está convertido.")
             
     return (converted_files, newfiles)

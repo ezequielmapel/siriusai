@@ -1,5 +1,7 @@
-import tiktoken
 from typing import Union
+
+import tiktoken
+import logging
 
 class TokenBudget:
     def __init__(self, max_tokens: int = 4000, model_name: str = "gpt-4o"):
@@ -41,9 +43,9 @@ class TokenBudget:
         Verifica se a inclusão de novos tokens ultrapassará o limite máximo.
         Retorna True se couber no orçamento, False caso contrário.
         """
-        print("Enter [TokenBudget.check_budget]")
+        logging.info("Enter [TokenBudget.check_budget]")
         count = self.count_tokens(text_or_count) if isinstance(text_or_count, str) else text_or_count
-        print (f" - Count: {count}")
+        logging.info (f" - Count: {count}")
         return (self.used_tokens + count) <= self.max_tokens
 
     def get_remaining_budget(self) -> int:

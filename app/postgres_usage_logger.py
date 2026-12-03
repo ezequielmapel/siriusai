@@ -1,6 +1,8 @@
 from app.usage_logger import UsageLogger
 import psycopg2
 
+import logging
+
 class PostgresUsageLogger(UsageLogger):
     def __init__(self, db_connection_string: str):
         """
@@ -26,7 +28,7 @@ class PostgresUsageLogger(UsageLogger):
                         (user_id, session_id, model_name, prompt_tokens, completion_tokens, total_tokens)
                     )
                 conn.commit()
-                print(f"[PostgresLogger] Log salvo com sucesso para o usuário {user_id}.")
+                logging.info(f"[PostgresLogger] Log salvo com sucesso para o usuário {user_id}.")
         except Exception as e:
             # Em produção, trate o erro adequadamente (ex: log de sistema, fila de retry)
-            print(f"[PostgresLogger Error] Falha ao salvar no banco: {e}")
+            logging.info(f"[PostgresLogger Error] Falha ao salvar no banco: {e}")
