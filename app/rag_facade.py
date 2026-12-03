@@ -27,7 +27,7 @@ class RagFacade:
         self.workflow = StateGraph(PipelineState)
         self.agent = Agent(settings, self.llm)
         self.cache = ResponseCache(ttl_seconds=5)
-        self.checkpointer = InMemorySaver() # TODO:// Change for PRD
+        #self.checkpointer = InMemorySaver() # TODO:// Change for PRD
         
         self.guard = SecureRAGPipeline(guard_llm=self.guard_llm, workflow=self.workflow, budget_llm=self.budget)
         self.security_pipeline = SecurityPipeline()
@@ -80,7 +80,7 @@ class RagFacade:
         self.workflow.add_edge("retrieve", "generate")
         self.workflow.add_edge("generate", END)
 
-        return self.workflow.compile(checkpointer=self.checkpointer)
+        return self.workflow.compile()
     
     @traceable(run_type="llm", name="rag_facade")
     def invoke(self, request: ChatRequest) -> dict:
