@@ -1,3 +1,5 @@
+from langchain_openai import OpenAIEmbeddings
+
 from manipulate_file_status import get_non_converted_files, save_converted_files_history
 
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -70,8 +72,13 @@ def md_to_chunks(md_file):
     return docs
 
 def generate_embed_index(docs):
-    embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+    if EMBEDDING_MODEL == "text-embedding-3-small":
+        embeddings = OpenAIEmbeddings(model=EMBEDDING_MODEL)
+    else:
+        embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+    
     postgres_conn = POSTGRES_CONNECTION
+
     if postgres_conn:
         db = create_index_postgres(docs, embeddings, postgres_conn)
     else:

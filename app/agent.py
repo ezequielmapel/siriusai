@@ -1,5 +1,6 @@
 from langsmith import traceable
 
+from app.log_mem import log_mem
 from app.budget_llm import BudgetLLM
 from app.config import Settings
 from app.token_budget import TokenBudget
@@ -17,6 +18,7 @@ from langchain_ollama import ChatOllama
 from langchain_openai import ChatOpenAI
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_postgres import PGVector
+from langchain_openai import OpenAIEmbeddings
 
 import operator
 
@@ -42,12 +44,19 @@ class Agent:
         self.set_retriever()
         
     def set_embedding_model(self):
-        self.embeddings = HuggingFaceEmbeddings(model_name = self.settings.embedding_model)
+        log_mem(f"[Agent] Before loading Embedding {self.settings.embedding_model}")
+            
+        if self.settings.is_production:
+            self.embeddings = OpenAIEmbeddings(model=self.settings.embedding_model)
+        else:
+            self.embeddings = HuggingFaceEmbeddings(model_name = self.settings.embedding_model)
+        log_mem("[Agent] After loading Embedding")
         
     def set_retriever(self):
         self.retriever = PGVector(embeddings=self.embeddings,
                                     connection= self.settings.postgres_connection,
                                     collection_name=self.settings.collection_name)
+        log_mem("[Agent] After loading Retriever")
     
     # 2. Passo 1: Busca obrigatória no Vector Store
     def retrieve(self, state: RagState):
@@ -138,7 +147,7 @@ class Agent:
         if self.llm != None:
             return
         if self.settings.is_production:
-            self.llm = ChatOpenAI(model=self.settings.open_ai_model, api_key=self.settings.open_ai_api_key, temperature=0.2) 
+            self.llm = ChatOpenAI(model=self.settings.open_ai_model, api_key=self.settings.openai_api_key, temperature=0.2) 
         else:
             self.llm = ChatOllama(model=self.settings.ollama_model_name, temperature=0.0, num_predict=2048)
         

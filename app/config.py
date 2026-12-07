@@ -9,7 +9,7 @@ class Settings (BaseSettings):
     """ Application Base Settings - loaded from .env using pydantic"""
     
     # Model
-    open_ai_api_key: str | None = None
+    openai_api_key: str | None = None
     open_ai_model: str = "gpt-4o-mini"
     ollama_model_name: str = "qwen2.5:latest"
     embedding_model: str = "all-MiniLM-L6-v2"
