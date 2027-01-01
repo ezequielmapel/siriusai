@@ -73,7 +73,7 @@ class Agent:
         #docs = [d for d in all_docs if d[1] >= self.settings.similarity_threshold]
         #logging.info(f"docs after ranking: {all_docs}")
         
-        return {"context": docs}
+        return {"context": all_docs}
     
     # 3. Passo 2: Entrega o resultado do Vector Store ao LLM
     @traceable(name="teste_traceable", run_type="llm")
