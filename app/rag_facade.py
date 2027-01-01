@@ -53,7 +53,7 @@ class RagFacade:
         
         if self.settings.is_production:
             logging.info(f"- LLM {self.settings.open_ai_model}")
-            return ChatOpenAI(model=self.settings.open_ai_model, api_key=self.settings.openai_api_key,temperature=0.2) 
+            return ChatOpenAI(model=self.settings.open_ai_model, api_key=self.settings.openai_api_key,temperature=1) 
         else:
             logging.info(f"- LLM {self.settings.ollama_model_name}")
             return ChatOllama(model=self.settings.ollama_model_name, temperature=0.0, num_predict=2048)
