@@ -147,7 +147,7 @@ class Agent:
         if self.llm != None:
             return
         if self.settings.is_production:
-            self.llm = ChatOpenAI(model=self.settings.open_ai_model, api_key=self.settings.openai_api_key, temperature=0.2) 
+            self.llm = ChatOpenAI(model=self.settings.open_ai_model, api_key=self.settings.openai_api_key) 
         else:
             self.llm = ChatOllama(model=self.settings.ollama_model_name, temperature=0.0, num_predict=2048)
         
