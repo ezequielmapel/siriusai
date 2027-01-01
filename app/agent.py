@@ -65,13 +65,13 @@ class Agent:
         ultima_pergunta = state["messages"][-1].content
         
         # Executa a busca diretamente no seu vector store
-        all_docs = self.retriever.similarity_search_with_score(ultima_pergunta, k=4)
-        logging.info(f"3 docs similarity: {all_docs}")
+        all_docs = self.retriever.similarity_search_with_score(ultima_pergunta, k=6)
+        logging.info(f"6 docs similarity: {all_docs}")
         
         
         # Get based on the threshold
-        docs = [d for d in all_docs if d[1] >= self.settings.similarity_threshold]
-        logging.info(f"docs after ranking: {all_docs}")
+        #docs = [d for d in all_docs if d[1] >= self.settings.similarity_threshold]
+        #logging.info(f"docs after ranking: {all_docs}")
         
         return {"context": docs}
     
